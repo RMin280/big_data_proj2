@@ -65,6 +65,8 @@ def metrics(good, invented, real):
     real_top5 = set(real.nlargest(5).index)
     llm_top5 = set(df.sort_values(["rating", "estimate"], ascending=False).head(5).neighbourhood)
     ape = (100 * (df.estimate - df.real).abs() / df.real).median()
+    # TODO(team): replace pandas' built-in .corr(method="spearman") below with your own Spearman
+    # (rank both columns, then Pearson on the ranks) to meet "write your own code for every check". See TODO.md #5b.
     return {"answered": len(df), "spearman_rating_vs_real": round(df.rating.corr(df.real, method="spearman"), 3),
             "top5_overlap": len(real_top5 & llm_top5), "median_pct_error": round(ape, 1),
             "skipped": sorted(set(real.index) - set(df.neighbourhood)), "invented": invented}

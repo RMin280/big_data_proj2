@@ -47,6 +47,23 @@ Those responses are saved in `cache/`. Nothing that needs an API key or Spark ha
   median % error and skipped/invented numbers. Explain why the system uses the data and not the LLM's memory.
 - If Groq was down and you used OpenRouter, say so in the report.
 
+## 5b. Hand-write the Spearman correlation (Task 3)
+**File:** `t3_llm_check.py`, function `metrics()` (look for the `TODO(team)` comment)
+- **Context:** Ground rule "Build it from scratch" says *"Write your own code for every API call, every
+  data transformation, every prompt and every check."* Task 3 currently gets the Spearman rank correlation
+  between the LLM rating and the real monthly average from pandas' built-in
+  `df.rating.corr(df.real, method="spearman")`. That's probably allowed, since pandas is an allowed library,
+  but a strict reading of "every check" means writing it yourselves. It's only a few lines, so it's
+  cheap insurance.
+- **How:** rank both columns, giving ties the average rank (`series.rank()` does this by default, or write
+  your own ranking). Then compute the Pearson correlation of the two rank lists:
+  `r = sum((x - mx) * (y - my)) / sqrt(sum((x - mx)**2) * sum((y - my)**2))`.
+  The shortcut `1 - 6*sum(d²)/(n(n²-1))` is only exact when there are no ties. The 1–5 LLM ratings have
+  many ties, so use the Pearson-on-ranks form.
+- **Check:** compare against pandas on a small example (the two should agree), and add an `assert` to
+  `selftest.py`. Run `python t3_llm_check.py` again afterwards.
+- Do this **before** step 5's final run, so `t3_metrics.txt` comes from your own code.
+
 ## 6. Run Task 4
 **File:** `t4_hotels.py` → `outputs/t4_hotels.csv`, `outputs/t4_nearby.csv`
 - `python t4_hotels.py --check-in 2027-07-10 --nights 3 --guests 2 --budget 250`. Prices 100 hotels
