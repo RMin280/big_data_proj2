@@ -4,6 +4,9 @@ LLM-assisted trip planner for New York City built on NYPD complaint data (Spark)
 Homework 2/4 temperatures, OpenStreetMap attractions and `openai/gpt-oss-120b` on Groq.
 Neighbourhoods are NYPD police precincts (`addr_pct_cd`).
 
+> **Status:** skeleton. The API calls, data transformations, prompts and checks are still `TODO(team)`
+> stubs, which the team writes itself (ground rule). See [TODO.md](TODO.md).
+
 ## Install
 
 1. Python 3.10+ and **Java 17** (needed by Spark). On Windows also set up `winutils.exe` and `HADOOP_HOME`
@@ -25,7 +28,7 @@ Copy `.env.example` to `.env` and fill it in (it is git-ignored; never commit ke
 ## Run (in this order)
 
 ```
-python selftest.py                       # offline checks of ray casting, haversine, number check, JSON validation
+python selftest.py                       # your offline checks (TODO.md A6)
 python t1_pipeline.py                    # download 2022-2024 (cached) + Spark clean/summarise
 python t2_outlook.py July December
 python t3_llm_check.py
@@ -51,9 +54,9 @@ received and reused on the next run (1 s gap between calls to the same host). De
 | `t4_hotels.py` | 4 – hotels, prices by site, cheapest, nearby, cached fallback |
 | `assistant.py`, `app.py` | 5 – request extraction, follow-ups, grounded answers, Streamlit app |
 | `t6_best_month.py` | 6 – best month (scoring rule in the docstring) |
-| `t7_eval.py` | 7 – evaluation on 22 hand-labelled requests |
+| `t7_eval.py` | 7 – evaluation on 20+ hand-labelled requests |
 | `t8_places.py` | 8 – OSM attractions, best places/neighbourhoods (scoring rules in the docstring) |
 
 Data: NYPD Complaint Data Historic (`qgea-i56i`), NYPD precincts (`y76i-bdw7`), Xotelo, OpenStreetMap
-(© OpenStreetMap contributors, ODbL). Demographic fields are never downloaded. The system only searches and
-compares prices; it never books.
+(© OpenStreetMap contributors, ODbL). Demographic fields must never be downloaded. The system must only search and
+compare prices, never book.
