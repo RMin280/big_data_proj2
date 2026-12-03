@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SafeStay: raw incident data is large and must not be submitted
+cache/socrata_nypd/
+data/raw_incidents.parquet/
+spark-warehouse/
