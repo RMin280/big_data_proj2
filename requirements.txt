@@ -1,4 +1,5 @@
 requests
+tqdm
 pandas
 pyarrow
 pyspark==3.5.3

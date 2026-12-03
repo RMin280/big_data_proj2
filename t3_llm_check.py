@@ -8,6 +8,7 @@ TODO(team): needs GROQ_API_KEY + GEMINI_API_KEY; write the trust conclusion in t
 import json
 
 import pandas as pd
+from tqdm import tqdm
 
 from common import MAIN_LLM, OUT, SECOND_LLM, llm, parse_json_reply
 from t2_outlook import load_monthly
@@ -76,16 +77,16 @@ def main():
     real = real_averages()
     names = list(real.index)
     answers, comp, lines = {}, pd.DataFrame({"real_avg_per_month": real}), []
-    for provider in (MAIN_LLM, SECOND_LLM):
-        for with_data in (False, True):
-            run = f"{provider}_{'with' if with_data else 'without'}_data"
-            reply, good, invented = ask(provider, names, real, with_data)
-            answers[run] = {"raw_reply": reply, "parsed": {n: {"rating": r, "incidents_per_month": e} for n, (r, e) in good.items()}}
-            comp[f"{run}_rating"] = pd.Series({n: r for n, (r, _) in good.items()})
-            comp[f"{run}_estimate"] = pd.Series({n: e for n, (_, e) in good.items()})
-            m = metrics(good, invented, real) if good else {"answered": 0}
-            lines.append(f"{run}: " + json.dumps(m))
-            print(lines[-1])
+    runs = [(p, w) for p in (MAIN_LLM, SECOND_LLM) for w in (False, True)]
+    for provider, with_data in tqdm(runs, desc="Asking LLMs", unit=" run"):
+        run = f"{provider}_{'with' if with_data else 'without'}_data"
+        reply, good, invented = ask(provider, names, real, with_data)
+        answers[run] = {"raw_reply": reply, "parsed": {n: {"rating": r, "incidents_per_month": e} for n, (r, e) in good.items()}}
+        comp[f"{run}_rating"] = pd.Series({n: r for n, (r, _) in good.items()})
+        comp[f"{run}_estimate"] = pd.Series({n: e for n, (_, e) in good.items()})
+        m = metrics(good, invented, real) if good else {"answered": 0}
+        lines.append(f"{run}: " + json.dumps(m))
+        tqdm.write(lines[-1])
     (OUT / "t3_llm_answers.json").write_text(json.dumps(answers, indent=2), encoding="utf-8")
     comp.rename_axis("neighbourhood").to_csv(OUT / "t3_comparison.csv")
     (OUT / "t3_metrics.txt").write_text(

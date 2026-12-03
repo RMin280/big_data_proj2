@@ -9,6 +9,7 @@ import os
 
 from pyspark.sql import SparkSession, Window
 from pyspark.sql import functions as F
+from tqdm import tqdm
 
 from common import BBOX, CACHE, OUT, ROOT, cached_request
 
@@ -29,16 +30,20 @@ PROPERTY = ["LARCENY", "BURGLAR", "THEFT", "MISCHIEF", "FRAUD", "FORGERY", "STOL
 
 def download():
     headers = {"X-App-Token": os.environ["SOCRATA_APP_TOKEN"]} if os.environ.get("SOCRATA_APP_TOKEN") else None
+    where = "rpt_dt between '2022-01-01T00:00:00' and '2024-12-31T23:59:59'"
+    # One count query (cached) so the progress bar knows the total.
+    total, _, _ = cached_request("socrata_count", "GET", URL, params={"$select": "count(*)", "$where": where}, headers=headers)
+    bar = tqdm(total=int(total[0]["count"]), unit=" rows", unit_scale=True, desc="Downloading NYPD complaints")
     offset = 0
     while True:
-        params = {"$select": FIELDS, "$order": "cmplnt_num",
-                  "$where": "rpt_dt between '2022-01-01T00:00:00' and '2024-12-31T23:59:59'",
-                  "$limit": PAGE, "$offset": offset}
+        params = {"$select": FIELDS, "$order": "cmplnt_num", "$where": where, "$limit": PAGE, "$offset": offset}
         rows, at, hit = cached_request("socrata_nypd", "GET", URL, params=params, headers=headers, timeout=300)
-        print(f"offset {offset}: {len(rows)} rows ({'cache' if hit else 'live'} {at})")
+        bar.update(len(rows))
+        bar.set_postfix_str(f"{'cache' if hit else 'live'} {at}")
         if len(rows) < PAGE:
             break
         offset += PAGE
+    bar.close()
 
 
 def main():

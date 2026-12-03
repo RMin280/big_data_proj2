@@ -8,6 +8,7 @@ import time
 from datetime import date
 
 import pandas as pd
+from tqdm import tqdm
 
 from assistant import respond
 from common import OUT
@@ -74,7 +75,7 @@ def same(field, got, want):
 
 def main():
     rows = []
-    for msg, label in TESTS:
+    for msg, label in tqdm(TESTS, desc="Evaluating", unit=" request"):
         t0 = time.time()
         try:
             d, r = respond({}, msg, today=TODAY)
@@ -88,7 +89,7 @@ def main():
                      "wrong_fields": ", ".join(f"{f}={d.get(f)!r} (want {label[f]!r})" for f, ok in correct.items() if not ok),
                      "number_check_passed": r["passed"], "seconds": round(time.time() - t0, 1),
                      "api_calls": r["api_calls"], "error": err})
-        print(rows[-1]["got"], rows[-1]["fields_correct"], "/", len(F), msg[:60])
+        tqdm.write(rows[-1]["got"], rows[-1]["fields_correct"], "/", len(F), msg[:60])
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "t7_evaluation.csv", index=False)
     answered = df[df.got == "answer"]

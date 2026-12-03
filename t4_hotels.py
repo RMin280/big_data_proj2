@@ -10,6 +10,7 @@ import json
 from datetime import date, timedelta
 
 import pandas as pd
+from tqdm import tqdm
 
 from common import CACHE, OUT, age_label, cached_request, haversine_km, load_precincts, neighbourhood_of
 from t2_outlook import top5_names
@@ -72,7 +73,7 @@ def search(check_in, nights, guests, limit=None, refresh=False, hotels=None):
     chk_out = (date.fromisoformat(check_in) + timedelta(days=nights)).isoformat()
     API_DOWN["down"] = False
     rows = []
-    for h in (hotels or list_hotels())[:limit]:
+    for h in tqdm((hotels or list_hotels())[:limit], desc="Pricing hotels", unit=" hotel"):
         rates, at, source = get_rates(h["hotel_key"], check_in, chk_out, guests, refresh)
         prices = {r["name"]: r["rate"] for r in rates if isinstance(r.get("rate"), (int, float)) and r["rate"] > 0}
         if not prices:
